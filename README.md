@@ -1,4 +1,6 @@
-# Imagen a bordado
+# Brendaguja
+
+De imagen a bordado.
 
 Convierte imágenes JPG o PNG en archivos de bordado (PES para Brother, DST, JEF, EXP, VP3).
 Subes la imagen, ves la vista previa de las puntadas y descargas el archivo.
