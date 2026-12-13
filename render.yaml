@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: imagen-a-bordado
+    runtime: python
+    plan: free
+    buildCommand: pip install -r servidor/requirements.txt
+    startCommand: uvicorn servidor.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7

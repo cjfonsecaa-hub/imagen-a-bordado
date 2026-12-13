@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imagen a bordado</title>
+<style>
+  :root { --tinta:#1d1b26; --suave:#6b6878; --linea:#e4e1ea; --fondo:#f7f6f9; --acento:#5b3f8f; --ok:#2f7d4f; --alerta:#b3541e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--tinta); background:var(--fondo); }
+  header { padding:20px 24px 8px; max-width:1100px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  header p { margin:0; color:var(--suave); font-size:14px; }
+  main { max-width:1100px; margin:auto; padding:16px 24px 40px; display:grid; grid-template-columns:360px 1fr; gap:24px; }
+  @media (max-width:820px){ main { grid-template-columns:1fr; } }
+  .panel { background:#fff; border:1px solid var(--linea); border-radius:12px; padding:18px; }
+  label { display:block; font-size:13px; font-weight:600; margin:14px 0 6px; }
+  .ayuda { font-weight:400; color:var(--suave); font-size:12px; }
+  select, input[type=number] { width:100%; padding:9px 10px; border:1px solid var(--linea); border-radius:8px; font-size:14px; background:#fff; }
+  input[type=range] { width:100%; }
+  .fila { display:flex; gap:10px; align-items:center; }
+  .fila > * { flex:1; }
+  .check { display:flex; gap:8px; align-items:center; font-weight:400; font-size:14px; margin-top:10px; }
+  .soltar { border:2px dashed var(--linea); border-radius:10px; padding:18px; text-align:center; cursor:pointer; color:var(--suave); font-size:14px; }
+  .soltar.activo { border-color:var(--acento); background:#f3effa; }
+  .soltar img { max-width:100%; max-height:160px; display:block; margin:0 auto 8px; }
+  details { margin-top:14px; border-top:1px solid var(--linea); padding-top:10px; }
+  summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--acento); }
+  button { width:100%; margin-top:18px; padding:12px; border:0; border-radius:10px; background:var(--acento); color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:wait; }
+  .resultado { min-height:420px; display:flex; flex-direction:column; }
+  .vacio { margin:auto; color:var(--suave); text-align:center; font-size:14px; }
+  .vista { background:#fafafa; border-radius:10px; text-align:center; }
+  .vista img { max-width:100%; max-height:560px; }
+  .datos { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; margin:14px 0; }
+  .dato { border:1px solid var(--linea); border-radius:8px; padding:8px 10px; }
+  .dato b { display:block; font-size:17px; }
+  .dato span { font-size:12px; color:var(--suave); }
+  .hilos { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 12px; }
+  .hilo { display:flex; align-items:center; gap:6px; font-size:12px; border:1px solid var(--linea); border-radius:20px; padding:3px 9px 3px 4px; }
+  .hilo i { width:16px; height:16px; border-radius:50%; border:1px solid #0002; display:inline-block; }
+  .descargas { display:flex; flex-wrap:wrap; gap:8px; }
+  .descargas a { text-decoration:none; padding:10px 14px; border-radius:8px; border:1px solid var(--acento); color:var(--acento); font-weight:600; font-size:14px; }
+  .descargas a.principal { background:var(--acento); color:#fff; }
+  .aviso { padding:10px 12px; border-radius:8px; font-size:13px; margin-top:10px; }
+  .aviso.error { background:#fbeee6; color:var(--alerta); }
+  .aviso.bien { background:#e8f4ec; color:var(--ok); }
+  .motor { display:flex; align-items:center; gap:8px; margin-top:8px !important; font-size:13px; }
+  .punto { width:9px; height:9px; border-radius:50%; background:#d9a400; display:inline-block; }
+  .motor.listo .punto { background:var(--ok); }
+  .motor.fallo .punto { background:var(--alerta); }
+  footer { max-width:1100px; margin:auto; padding:0 24px 30px; color:var(--suave); font-size:12px; }
+  .girando { width:34px; height:34px; border:3px solid var(--linea); border-top-color:var(--acento); border-radius:50%; animation:g 1s linear infinite; margin:0 auto 12px; }
+  @keyframes g { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Imagen a bordado</h1>
+  <p>Sube un JPG o PNG y descarga el archivo listo para tu máquina de bordar.</p>
+  <p class="motor" id="motor"><span class="punto"></span><span id="txtMotor">Preparando el motor de bordado…</span></p>
+</header>
+
+<main>
+  <form class="panel" id="form" novalidate>
+    <div class="soltar" id="soltar">
+      <img id="miniatura" hidden alt="">
+      <div id="textoSoltar">Toca para elegir una imagen o arrástrala aquí</div>
+      <input type="file" id="archivo" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+
+    <label>Tipo de imagen</label>
+    <select id="tipo">
+      <option value="logo">Logo o dibujo de colores planos</option>
+      <option value="textura">Ilustración con sombras o textura</option>
+      <option value="foto">Fotografía</option>
+    </select>
+
+    <label>Aro <span class="ayuda">tamaño máximo del bordado</span></label>
+    <select id="aro">
+      <option value="100x100">100 x 100 mm (Brother SE725, aro 4x4")</option>
+      <option value="130x180">130 x 180 mm (5x7")</option>
+      <option value="160x260">160 x 260 mm (6x10")</option>
+      <option value="200x200">200 x 200 mm (8x8")</option>
+    </select>
+    <label class="check"><input type="checkbox" id="ajustar" checked> Usar el tamaño máximo que cabe en el aro</label>
+    <div id="cajaAncho" hidden>
+      <label>Ancho del diseño (mm)</label>
+      <input type="number" id="ancho" value="80" min="10" max="400" step="any">
+    </div>
+
+    <label>Colores <span class="ayuda" id="txtColores">6</span></label>
+    <input type="range" id="colores" min="2" max="16" value="6">
+
+    <details>
+      <summary>Ajustes avanzados</summary>
+      <div class="fila">
+        <div><label>Densidad (mm)</label><input type="number" id="densidad" value="0.42" step="any" min="0.25" max="1.5"></div>
+        <div><label>Largo puntada</label><input type="number" id="largo" value="3.0" step="any" min="1.5" max="7"></div>
+      </div>
+      <div class="fila">
+        <div><label>Ángulo (°)</label><input type="number" id="angulo" value="45" step="any"></div>
+        <div><label>Compensación</label><input type="number" id="compensacion" value="0.15" step="any" min="0" max="0.6"></div>
+      </div>
+      <div class="fila">
+        <div><label>Suavizado (mm)</label><input type="number" id="suavizado" value="0" step="any" min="0" max="3"></div>
+        <div><label>Área mínima (mm²)</label><input type="number" id="area_min" value="3" step="any" min="1" max="40"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="con_fondo"> Bordar también el fondo</label>
+      <label>Formatos</label>
+      <div class="fila" style="flex-wrap:wrap">
+        <label class="check"><input type="checkbox" name="fmt" value="pes" checked> PES</label>
+        <label class="check"><input type="checkbox" name="fmt" value="dst" checked> DST</label>
+        <label class="check"><input type="checkbox" name="fmt" value="jef"> JEF</label>
+        <label class="check"><input type="checkbox" name="fmt" value="exp"> EXP</label>
+        <label class="check"><input type="checkbox" name="fmt" value="vp3"> VP3</label>
+      </div>
+    </details>
+
+    <button type="submit" id="boton" disabled>Convertir a bordado</button>
+    <div id="mensaje"></div>
+  </form>
+
+  <section class="panel resultado" id="resultado">
+    <div class="vacio">La vista previa de las puntadas aparecerá aquí.</div>
+  </section>
+</main>
+<footer>Todo se procesa en tu equipo: las imágenes no se suben a ningún servidor. La primera vez se descargan unos 25 MB que luego quedan en caché.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const PRESETS = {
+  logo:    { suavizado: 0,   area_min: 3, colores: 6 },
+  textura: { suavizado: 1.5, area_min: 8, colores: 10 },
+  foto:    { suavizado: 1.2, area_min: 8, colores: 8 },
+};
+let archivo = null;
+
+function aplicarPreset() {
+  const p = PRESETS[$("tipo").value];
+  $("suavizado").value = p.suavizado; $("area_min").value = p.area_min;
+  $("colores").value = p.colores; $("txtColores").textContent = p.colores;
+}
+$("tipo").onchange = aplicarPreset;
+$("colores").oninput = e => $("txtColores").textContent = e.target.value;
+$("ajustar").onchange = e => $("cajaAncho").hidden = e.target.checked;
+
+function elegir(f) {
+  if (!f || !/^image\//.test(f.type)) return;
+  archivo = f;
+  $("miniatura").src = URL.createObjectURL(f); $("miniatura").hidden = false;
+  $("textoSoltar").textContent = f.name;
+  $("boton").disabled = false;
+}
+$("soltar").onclick = () => $("archivo").click();
+$("archivo").onchange = e => elegir(e.target.files[0]);
+["dragover","dragenter"].forEach(t => $("soltar").addEventListener(t, e => { e.preventDefault(); $("soltar").classList.add("activo"); }));
+["dragleave","drop"].forEach(t => $("soltar").addEventListener(t, e => { e.preventDefault(); $("soltar").classList.remove("activo"); }));
+$("soltar").addEventListener("drop", e => elegir(e.dataTransfer.files[0]));
+
+function blobUrl(bytes, tipo) {
+  return URL.createObjectURL(new Blob([bytes], { type: tipo }));
+}
+
+// Motor de Python en un Web Worker (Pyodide). ?pyodide=URL permite usar una copia local.
+const pyo = new URLSearchParams(location.search).get("pyodide");
+const motor = new Worker("worker.js" + (pyo ? "?pyodide=" + encodeURIComponent(pyo) : ""));
+let pendiente = null, motorListo = false;
+const clamp = (v, a, b) => Math.min(Math.max(Number(v) || a, a), b);
+
+motor.onmessage = ({ data: m }) => {
+  if (m.tipo === "estado") $("txtMotor").textContent = m.texto;
+  if (m.tipo === "listo") {
+    motorListo = true;
+    $("motor").classList.add("listo");
+    $("txtMotor").textContent = "Motor listo. Funciona sin servidor, en tu navegador.";
+  }
+  if (m.tipo === "fallo_carga") {
+    $("motor").classList.add("fallo");
+    $("txtMotor").textContent = "No se pudo cargar el motor. Revisa la conexión y recarga la página.";
+    if (pendiente) pendiente.reject(new Error(m.texto));
+  }
+  if (m.tipo === "resultado" && pendiente) pendiente.resolve(m);
+  if (m.tipo === "error" && pendiente) pendiente.reject(new Error(m.texto));
+};
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  if (!archivo) return;
+  const opciones = {
+    aro: $("aro").value.split("x").map(Number),
+    ajustar_aro: $("ajustar").checked,
+    ancho: clamp($("ancho").value, 10, 400),
+    colores: Math.round(clamp($("colores").value, 2, 16)),
+    densidad: clamp($("densidad").value, 0.25, 1.5),
+    largo: clamp($("largo").value, 1.5, 7),
+    angulo: Number($("angulo").value) || 45,
+    compensacion: clamp($("compensacion").value, 0, 0.6),
+    suavizado: clamp($("suavizado").value, 0, 3),
+    area_min: clamp($("area_min").value, 1, 40),
+    con_fondo: $("con_fondo").checked,
+    formatos: [...document.querySelectorAll("input[name=fmt]:checked")].map(x => x.value),
+  };
+  if (!opciones.formatos.length) opciones.formatos = ["pes"];
+
+  $("boton").disabled = true; $("mensaje").innerHTML = "";
+  $("resultado").innerHTML = `<div class="vacio"><div class="girando"></div>${motorListo
+    ? "Generando puntadas…" : "Terminando de cargar el motor y luego generando puntadas…"}<br>Puede tardar entre 10 y 60 segundos según el equipo.</div>`;
+  try {
+    const imagen = await archivo.arrayBuffer();
+    const r = await new Promise((resolve, reject) => {
+      pendiente = { resolve, reject };
+      motor.postMessage({ id: Date.now(), imagen, opciones }, [imagen]);
+    });
+    mostrar({
+      nombre: (archivo.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9 _.-]/g, "").trim() || "diseno").slice(0, 60),
+      stats: r.stats, vista_previa: r.vista_previa, archivos: r.archivos, segundos: r.segundos,
+    });
+  } catch (err) {
+    $("resultado").innerHTML = '<div class="vacio">No se pudo generar el bordado.</div>';
+    $("mensaje").innerHTML = `<div class="aviso error">${err.message}</div>`;
+  } finally {
+    pendiente = null;
+    $("boton").disabled = false;
+  }
+};
+
+function mostrar(d) {
+  const s = d.stats;
+  const prev = blobUrl(d.vista_previa, "image/png");
+  const descargas = Object.entries(d.archivos).map(([fmt, bytes], i) =>
+    `<a class="${i === 0 ? "principal" : ""}" href="${blobUrl(bytes, "application/octet-stream")}" download="${d.nombre}.${fmt}">Descargar ${fmt.toUpperCase()}</a>`).join("");
+  const hilos = s.hilos.map((h, i) => `<span class="hilo"><i style="background:${h}"></i>${i + 1}. ${h}</span>`).join("");
+  $("resultado").innerHTML = `
+    <div class="vista"><img src="${prev}" alt="Vista previa de las puntadas"></div>
+    <div class="datos">
+      <div class="dato"><b>${s.ancho_mm} x ${s.alto_mm}</b><span>mm</span></div>
+      <div class="dato"><b>${s.puntadas.toLocaleString("es")}</b><span>puntadas</span></div>
+      <div class="dato"><b>${s.colores}</b><span>cambios de hilo</span></div>
+      <div class="dato"><b>~${s.minutos} min</b><span>de bordado</span></div>
+      <div class="dato"><b>${s.cortes}</b><span>cortes de hilo</span></div>
+      <div class="dato"><b>${d.segundos.toFixed(0)} s</b><span>de proceso</span></div>
+    </div>
+    <div class="aviso ${s.cabe_en_aro ? "bien" : "error"}">${s.cabe_en_aro
+      ? `Cabe en el aro de ${s.aro} mm.`
+      : `No cabe en el aro de ${s.aro} mm. Activa "Usar el tamaño máximo" o reduce el ancho.`}</div>
+    <label>Orden de los hilos</label>
+    <div class="hilos">${hilos}</div>
+    <div class="descargas">${descargas}<a href="${prev}" download="${d.nombre}_vista_previa.png">Vista previa PNG</a></div>`;
+}
+aplicarPreset();
+</script>
+</body>
+</html>

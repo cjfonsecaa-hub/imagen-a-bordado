@@ -1,0 +1,8 @@
+venv/
+__pycache__/
+*.pes
+*.dst
+*.jef
+*.exp
+*.vp3
+*_vista_previa.png
