@@ -50,6 +50,17 @@
   .motor.listo .punto { background:var(--ok); }
   .motor.fallo .punto { background:var(--alerta); }
   footer { max-width:1100px; margin:auto; padding:0 24px 30px; color:var(--suave); font-size:12px; }
+  .info { width:18px; height:18px; margin:0 0 0 4px; padding:0; border-radius:50%; border:1px solid var(--acento);
+          background:#fff; color:var(--acento); font-size:11px; font-weight:700; line-height:16px; cursor:pointer;
+          vertical-align:middle; display:inline-block; }
+  .info:hover, .info.abierto { background:var(--acento); color:#fff; }
+  .globo { position:absolute; z-index:50; width:min(300px, calc(100vw - 24px)); background:var(--tinta); color:#fff;
+           border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.45; box-shadow:0 8px 24px #0004; }
+  .globo b { display:block; margin-bottom:4px; font-size:14px; }
+  .globo p { margin:0; }
+  .globo .globoTip { margin-top:8px; color:#d9d2ea; }
+  .globo .globoTip:empty { display:none; }
+  .restaurar { background:#fff; color:var(--acento); border:1px solid var(--acento); padding:9px; font-size:14px; margin-top:16px; }
   .girando { width:34px; height:34px; border:3px solid var(--linea); border-top-color:var(--acento); border-radius:50%; animation:g 1s linear infinite; margin:0 auto 12px; }
   @keyframes g { to { transform:rotate(360deg); } }
 </style>
@@ -69,14 +80,14 @@
       <input type="file" id="archivo" accept="image/png,image/jpeg,image/webp" hidden>
     </div>
 
-    <label>Tipo de imagen</label>
+    <label>Tipo de imagen <button type="button" class="info" data-ayuda="tipo" aria-label="Qué hace este ajuste">?</button></label>
     <select id="tipo">
       <option value="logo">Logo o dibujo de colores planos</option>
       <option value="textura">Ilustración con sombras o textura</option>
       <option value="foto">Fotografía</option>
     </select>
 
-    <label>Aro <span class="ayuda">tamaño máximo del bordado</span></label>
+    <label>Aro <button type="button" class="info" data-ayuda="aro" aria-label="Qué hace este ajuste">?</button></label>
     <select id="aro">
       <option value="100x100">100 x 100 mm (Brother SE725, aro 4x4")</option>
       <option value="130x180">130 x 180 mm (5x7")</option>
@@ -85,29 +96,29 @@
     </select>
     <label class="check"><input type="checkbox" id="ajustar" checked> Usar el tamaño máximo que cabe en el aro</label>
     <div id="cajaAncho" hidden>
-      <label>Ancho del diseño (mm)</label>
+      <label>Ancho del diseño (mm) <button type="button" class="info" data-ayuda="ancho" aria-label="Qué hace este ajuste">?</button></label>
       <input type="number" id="ancho" value="80" min="10" max="400" step="any">
     </div>
 
-    <label>Colores <span class="ayuda" id="txtColores">6</span></label>
+    <label>Colores <span class="ayuda" id="txtColores">6</span> <button type="button" class="info" data-ayuda="colores" aria-label="Qué hace este ajuste">?</button></label>
     <input type="range" id="colores" min="2" max="16" value="6">
 
     <details>
       <summary>Ajustes avanzados</summary>
       <div class="fila">
-        <div><label>Densidad (mm)</label><input type="number" id="densidad" value="0.42" step="any" min="0.25" max="1.5"></div>
-        <div><label>Largo puntada</label><input type="number" id="largo" value="3.0" step="any" min="1.5" max="7"></div>
+        <div><label>Densidad (mm) <button type="button" class="info" data-ayuda="densidad" aria-label="Qué hace este ajuste">?</button></label><input type="number" id="densidad" value="0.42" step="any" min="0.25" max="1.5"></div>
+        <div><label>Largo puntada <button type="button" class="info" data-ayuda="largo" aria-label="Qué hace este ajuste">?</button></label><input type="number" id="largo" value="3.0" step="any" min="1.5" max="7"></div>
       </div>
       <div class="fila">
-        <div><label>Ángulo (°)</label><input type="number" id="angulo" value="45" step="any"></div>
-        <div><label>Compensación</label><input type="number" id="compensacion" value="0.15" step="any" min="0" max="0.6"></div>
+        <div><label>Ángulo (°) <button type="button" class="info" data-ayuda="angulo" aria-label="Qué hace este ajuste">?</button></label><input type="number" id="angulo" value="45" step="any"></div>
+        <div><label>Compensación <button type="button" class="info" data-ayuda="compensacion" aria-label="Qué hace este ajuste">?</button></label><input type="number" id="compensacion" value="0.15" step="any" min="0" max="0.6"></div>
       </div>
       <div class="fila">
-        <div><label>Suavizado (mm)</label><input type="number" id="suavizado" value="0" step="any" min="0" max="3"></div>
-        <div><label>Área mínima (mm²)</label><input type="number" id="area_min" value="3" step="any" min="1" max="40"></div>
+        <div><label>Suavizado (mm) <button type="button" class="info" data-ayuda="suavizado" aria-label="Qué hace este ajuste">?</button></label><input type="number" id="suavizado" value="0" step="any" min="0" max="3"></div>
+        <div><label>Área mínima (mm²) <button type="button" class="info" data-ayuda="area_min" aria-label="Qué hace este ajuste">?</button></label><input type="number" id="area_min" value="3" step="any" min="1" max="40"></div>
       </div>
-      <label class="check"><input type="checkbox" id="con_fondo"> Bordar también el fondo</label>
-      <label>Formatos</label>
+      <label class="check"><input type="checkbox" id="con_fondo"> Bordar también el fondo <button type="button" class="info" data-ayuda="con_fondo" aria-label="Qué hace este ajuste">?</button></label>
+      <label>Formatos <button type="button" class="info" data-ayuda="formatos" aria-label="Qué hace este ajuste">?</button></label>
       <div class="fila" style="flex-wrap:wrap">
         <label class="check"><input type="checkbox" name="fmt" value="pes" checked> PES</label>
         <label class="check"><input type="checkbox" name="fmt" value="dst" checked> DST</label>
@@ -115,6 +126,8 @@
         <label class="check"><input type="checkbox" name="fmt" value="exp"> EXP</label>
         <label class="check"><input type="checkbox" name="fmt" value="vp3"> VP3</label>
       </div>
+      <button type="button" class="restaurar" id="restaurar">Restaurar valores de fábrica</button>
+      <div class="ayuda" id="txtRestaurar"></div>
     </details>
 
     <button type="submit" id="boton" disabled>Convertir a bordado</button>
@@ -125,6 +138,11 @@
     <div class="vacio">La vista previa de las puntadas aparecerá aquí.</div>
   </section>
 </main>
+<div class="globo" id="globo" role="dialog" hidden>
+  <b id="globoTitulo"></b>
+  <p id="globoTexto"></p>
+  <p class="globoTip" id="globoTip"></p>
+</div>
 <footer>Todo se procesa en tu equipo: las imágenes no se suben a ningún servidor. La primera vez se descargan unos 25 MB que luego quedan en caché.</footer>
 
 <script>
@@ -135,6 +153,84 @@ const PRESETS = {
   foto:    { suavizado: 1.2, area_min: 8, colores: 8 },
 };
 let archivo = null;
+
+const FABRICA = { densidad: 0.42, largo: 3.0, angulo: 45, compensacion: 0.15, con_fondo: false, formatos: ["pes", "dst"] };
+const NOMBRE_TIPO = { logo: "logo", textura: "ilustración con textura", foto: "fotografía" };
+
+$("restaurar").onclick = () => {
+  for (const k of ["densidad", "largo", "angulo", "compensacion"]) $(k).value = FABRICA[k];
+  $("con_fondo").checked = FABRICA.con_fondo;
+  document.querySelectorAll("input[name=fmt]").forEach(x => x.checked = FABRICA.formatos.includes(x.value));
+  aplicarPreset();
+  $("txtRestaurar").textContent = `Valores restaurados para ${NOMBRE_TIPO[$("tipo").value]}.`;
+  setTimeout(() => $("txtRestaurar").textContent = "", 3000);
+};
+
+const AYUDA = {
+  tipo: ["Tipo de imagen",
+    "Ajusta automáticamente el suavizado, el área mínima y el número de colores según la clase de imagen.",
+    "Logo: colores planos y bordes limpios. Ilustración: imágenes con sombras o textura de hilo. Foto: imágenes reales."],
+  aro: ["Aro",
+    "Tamaño máximo que tu máquina puede bordar sin volver a montar la tela. La app te avisa si el diseño no cabe.",
+    "La Brother SE725 usa el aro de 100 x 100 mm."],
+  ancho: ["Ancho del diseño",
+    "Ancho final del bordado en milímetros. El alto se calcula solo para conservar la proporción de la imagen.",
+    "Un diseño más pequeño pierde detalles finos: por debajo de unos 0,6 mm no se pueden bordar."],
+  colores: ["Colores",
+    "Cuántos colores se usan para separar la imagen, incluido el fondo. Cada color es un cambio de hilo en la máquina.",
+    "Pocos colores simplifican el diseño. Si faltan colores de la imagen, súbelo; si aparecen tonos casi iguales, bájalo."],
+  densidad: ["Densidad",
+    "Separación entre las filas del relleno, en milímetros. Un valor menor hace el relleno más tupido.",
+    "Normal: 0,40 a 0,45. Toallas o telas gruesas: 0,35. Telas finas que se fruncen: 0,50 o más. Más tupido significa más puntadas y más tiempo."],
+  largo: ["Largo de puntada",
+    "Distancia entre dos golpes de aguja dentro de cada fila del relleno.",
+    "Entre 2,5 y 3,5 mm es lo normal. Más corta queda más firme; más larga da más brillo pero el hilo se puede enganchar."],
+  angulo: ["Ángulo",
+    "Dirección en la que corren las filas del relleno. Cambia cómo refleja la luz el hilo.",
+    "La app alterna 90° entre un color y el siguiente para que se distingan mejor. 45° es un buen punto de partida."],
+  compensacion: ["Compensación",
+    "Cuánto se agranda cada zona para contrarrestar que el hilo encoge la tela al bordar.",
+    "Si quedan espacios entre colores o con el contorno, súbela a 0,2 o 0,3. Si los colores se montan uno sobre otro, bájala."],
+  suavizado: ["Suavizado",
+    "Elimina textura, ruido y sombreado antes de separar los colores. Se mide en milímetros de detalle que se borran.",
+    "0 para logos. 1 a 1,5 para ilustraciones con textura o fotos. Demasiado suavizado redondea los detalles."],
+  area_min: ["Área mínima",
+    "Las zonas más pequeñas que este valor (en mm²) se unen al color vecino en lugar de bordarse solas.",
+    "Súbela para tener menos cortes de hilo y un bordado más limpio. Bájala para conservar detalles pequeños."],
+  con_fondo: ["Bordar también el fondo",
+    "Borda el color de fondo de la imagen en vez de dejar la tela a la vista. No aplica si la imagen tiene fondo transparente.",
+    "Útil para parches. Aumenta mucho las puntadas y el tiempo de bordado."],
+  formatos: ["Formatos",
+    "Tipos de archivo que se generan para descargar.",
+    "PES: Brother (tu SE725). DST: Tajima y máquinas industriales. JEF: Janome. EXP: Melco y Bernina. VP3: Husqvarna y Pfaff."],
+};
+
+let infoAbierto = null;
+function cerrarGlobo() {
+  $("globo").hidden = true;
+  if (infoAbierto) infoAbierto.classList.remove("abierto");
+  infoAbierto = null;
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".info");
+  if (btn) {
+    e.preventDefault(); e.stopPropagation();
+    if (btn === infoAbierto) return cerrarGlobo();
+    cerrarGlobo();
+    const [titulo, texto, tip] = AYUDA[btn.dataset.ayuda];
+    $("globoTitulo").textContent = titulo; $("globoTexto").textContent = texto; $("globoTip").textContent = tip || "";
+    const g = $("globo"); g.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const izq = Math.min(Math.max(12, r.left + window.scrollX - 20), window.scrollX + document.documentElement.clientWidth - g.offsetWidth - 12);
+    g.style.left = izq + "px";
+    g.style.top = (r.bottom + window.scrollY + 8) + "px";
+    btn.classList.add("abierto"); infoAbierto = btn;
+    return;
+  }
+  cerrarGlobo();  // tocar afuera o sobre el globo lo cierra
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarGlobo(); });
+window.addEventListener("resize", cerrarGlobo);
 
 function aplicarPreset() {
   const p = PRESETS[$("tipo").value];
