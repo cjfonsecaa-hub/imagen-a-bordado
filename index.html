@@ -81,7 +81,8 @@
   .globo p { margin:0; }
   .globo .globoTip { margin-top:8px; color:#d9d2ea; }
   .globo .globoTip:empty { display:none; }
-  .restaurar { background:#fff; color:var(--acento); border:1px solid var(--acento); padding:9px; font-size:14px; margin-top:16px; }
+  .restaurar { background:#fff; color:var(--acento); border:1px solid var(--acento); padding:9px; font-size:14px; margin-top:10px; }
+  #txtRestaurar { text-align:center; margin-top:6px; }
   .girando { width:34px; height:34px; border:3px solid var(--linea); border-top-color:var(--acento); border-radius:50%; animation:g 1s linear infinite; margin:0 auto 12px; }
   @keyframes g { to { transform:rotate(360deg); } }
 </style>
@@ -160,11 +161,11 @@
         <label class="check"><input type="checkbox" name="fmt" value="exp"> EXP</label>
         <label class="check"><input type="checkbox" name="fmt" value="vp3"> VP3</label>
       </div>
-      <button type="button" class="restaurar" id="restaurar">Restaurar valores de fábrica</button>
-      <div class="ayuda" id="txtRestaurar"></div>
     </details>
 
     <button type="submit" id="boton" disabled>Convertir a bordado</button>
+    <button type="button" class="restaurar" id="restaurar">Restaurar valores de fábrica</button>
+    <div class="ayuda" id="txtRestaurar"></div>
     <div id="mensaje"></div>
   </form>
 
